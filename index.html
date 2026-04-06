@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Burglary Follows Emptiness — SF Crime Data Story</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg:      #fcf8f2;
+            --surface: #e8eaeb;
+            --ink:     #2E2E2E;
+            --muted:   #8E9CA3;
+            --accent:  #567C8D;
+            --rule:    #BEB0A4;
+        }
+
+        body {
+            font-family: 'Lora', Georgia, serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.85;
+        }
+
+        /* ── HEADER ── */
+        header {
+            background: #2E2E2E;
+            padding: 72px 24px 60px;
+            text-align: center;
+        }
+        header .label {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #8E9CA3;
+            margin-bottom: 24px;
+        }
+        header h1 {
+            font-family: 'Lora', serif;
+            font-size: clamp(30px, 5vw, 50px);
+            font-weight: 600;
+            line-height: 1.15;
+            margin-bottom: 18px;
+            max-width: 740px;
+            margin-left: auto;
+            margin-right: auto;
+            color: #E6D2C5;
+        }
+        header h1 span { color: #E85A4F; }
+        header .subtitle {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 300;
+            color: #8E9CA3;
+            max-width: 540px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* ── LAYOUT ── */
+        .article {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .section { padding: 56px 0 12px; }
+
+        /* ── HEADINGS ── */
+        h2 {
+            font-family: 'Lora', serif;
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 20px;
+        }
+
+        /* ── BODY ── */
+        p {
+            font-size: 17px;
+            margin-bottom: 20px;
+            color: var(--ink);
+            font-weight: 400;
+        }
+
+        .lead {
+            font-family: 'Lora', serif;
+            font-size: 19px;
+            font-style: italic;
+            color: var(--ink);
+            border-left: 3px solid var(--accent);
+            padding-left: 20px;
+            margin: 44px 0;
+            line-height: 1.8;
+        }
+
+        /* ── STAT BOXES ── */
+        .stat-row {
+            display: flex;
+            gap: 12px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+        }
+        .stat-box {
+            flex: 1;
+            min-width: 140px;
+            background: var(--surface);
+            padding: 22px 16px;
+            text-align: center;
+            border-top: 2px solid var(--accent);
+        }
+        .stat-box .number {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 30px;
+            font-weight: 500;
+            color: var(--accent);
+            display: block;
+            letter-spacing: -0.5px;
+        }
+        .stat-box .desc {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        /* ── FIGURES ── */
+        .figure { margin: 40px 0; }
+        .figure img { width: 100%; display: block; }
+        .figure iframe { width: 100%; border: none; display: block; }
+        .caption {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--muted);
+            margin-top: 10px;
+            line-height: 1.55;
+            border-top: 1px solid var(--rule);
+            padding-top: 9px;
+        }
+        .caption strong { color: #5a5652; font-weight: 500; }
+
+        /* ── DIVIDERS ── */
+        hr {
+            border: none;
+            border-top: 1px solid var(--rule);
+            margin: 56px 0 0;
+        }
+
+        /* ── CRITICAL ── */
+        .critical {
+            background: var(--surface);
+            border-left: 3px solid var(--accent);
+            padding: 18px 20px;
+            margin: 32px 0;
+        }
+        .critical p {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 400;
+            color: #5a5652;
+            margin: 0;
+            line-height: 1.7;
+        }
+        .critical .clabel {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+
+        /* ── REFERENCES ── */
+        .references p {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            color: #6a6660;
+            line-height: 1.75;
+            margin-bottom: 8px;
+        }
+        .references a { color: var(--accent); text-decoration: none; }
+        .references a:hover { text-decoration: underline; }
+        .ref-heading {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            font-weight: 500;
+            margin: 24px 0 8px;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: #2E2E2E;
+            color: #8E9CA3;
+            text-align: center;
+            padding: 32px 24px 48px;
+            margin-top: 80px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 12px;
+            line-height: 2;
+        }
+        footer a { color: #C9B8A7; }
+
+        @media (max-width: 600px) {
+            header { padding: 48px 20px 40px; }
+            p, .lead { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="label">SF Crime Analysis · 02806 Social Data Science 2026</div>
+    <h1>Burglary Follows <span>Emptiness</span></h1>
+    <p class="subtitle">
+        Twelve years of San Francisco police data reveal a crime
+        that peaks at 5 PM, surged when the city locked down,
+        and clusters where you'd least expect to need a deadbolt.
+    </p>
+</header>
+
+<div class="article">
+
+    <div class="section">
+        <p class="lead">
+            Most people picture burglary as a middle-of-the-night thing —
+            a figure in dark clothes, a quiet street, a pried-open window at 3 AM.
+            But in San Francisco, the single busiest hour for burglary is 5 PM
+            on a Friday. And during the pandemic, when everyone was told to stay
+            home and stay safe, burglary didn't drop — it shot up by 53%. What we found is a pattern that keeps
+            repeating: burglary tracks where and when buildings are left unoccupied.
+        </p>
+
+        <p>
+            This story draws on two datasets published by the San Francisco Police Department
+            on SF Open Data: the current incident reports covering 2018 to the present, and
+            the historical archive spanning 2003 to May 2018. The two datasets use different
+            schemas and category names, so they were merged and harmonized before analysis.
+            Each record includes a crime category, a timestamp, and a location.
+            We filtered for burglary and looked at about 130,000 incidents
+            recorded between 2013 and 2025. 
+        </p>
+    </div>
+
+    <hr>
+
+    <div class="section">
+        <h2>2020: A City Empties Out</h2>
+
+        <p>
+            On March 16, 2020, health officers in six Bay Area counties announced
+            a shelter-in-place order — the first of its kind in the United States [1].
+            By March 17 it was in effect. Offices closed. Restaurants shut down.
+            The Financial District, which normally drew around 470,000 daily commuters [2],
+            went quiet practically overnight. The office vacancy rate, which had sat
+            around 4% before the pandemic, would eventually climb past 30% [3].
+        </p>
+
+        <p>
+            For most crimes, fewer people on the street meant fewer victims. Robbery
+            and assault both dropped. But burglary did the opposite. The SFPD reported
+            a roughly 42% jump in burglaries comparing November 2019 to November 2020 [4],
+            and KRON4 quoted an SFPD officer saying the citywide increase was close
+            to 40% year-to-date by mid-2020 [5]. Our data shows the full-year picture:
+            5,495 burglaries in 2019, then 8,398 in 2020 — a 53% spike.
+        </p>
+
+        <div class="stat-row">
+            <div class="stat-box">
+                <span class="number">5,495</span>
+                <div class="desc">Burglaries in 2019<br>(pre-pandemic)</div>
+            </div>
+            <div class="stat-box">
+                <span class="number">8,398</span>
+                <div class="desc">Burglaries in 2020<br>(+53%)</div>
+            </div>
+            <div class="stat-box">
+                <span class="number">4,127</span>
+                <div class="desc">Burglaries in 2025<br>(−25% vs 2019)</div>
+            </div>
+        </div>
+
+        <p>
+            This isn't unique to San Francisco. A peer-reviewed study by Yim and Riddell (2022)
+            specifically examined commercial burglary in SF during the lockdown period and
+            found that burglary hot spots shifted geographically — spreading out from
+            their usual clusters as normal foot traffic patterns dissolved [6].
+            The mechanism is straightforward, and criminologists have a name for it:
+            <em>routine activity theory</em>, proposed by Cohen and Felson in 1979 [7].
+            The idea is that crime needs three things at once — someone willing to do it,
+            something worth taking, and no one around to stop it. COVID emptied the
+            third element out of entire neighborhoods.
+        </p>
+        <p>
+            The chart below tells the rest of the story. After the 2020 spike, burglary
+            stayed elevated through 2021 while restrictions lingered, then began a steady
+            decline as people came back. By 2025, the annual count had dropped to 4,127 —
+            lower than any year in our dataset. The spike was temporary. When guardianship
+            returned, so did the deterrent.
+        </p>
+
+        <div class="figure">
+            <img src="fig1.png" alt="San Francisco Burglary Trend 2013-2025">
+            <div class="caption">
+                <strong>Figure 1.</strong> Annual burglary count in San Francisco, 2013–2025.
+                The red shaded area marks the COVID-19 period (2020–2021). After hovering
+                around 5,500–6,000 per year for most of the decade, burglary spiked sharply
+                to 8,398 in 2020 as commercial and residential buildings emptied out,
+                then declined steadily as the city reopened.
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="section">
+        <h2>Where: Not Where You'd Expect</h2>
+
+        <p>
+            Most people associate San Francisco crime with the Tenderloin — the
+            neighborhood known for visible drug use and homelessness. But the Tenderloin
+            is actually one of the lower-count areas for burglary in our data.
+            The reason is almost obvious once you think about it: there isn't much
+            to steal. The neighborhood is dominated by single-room occupancy hotels and
+            low-cost housing. There are no garages full of bikes, no
+            high-end retail, no offices with laptops sitting on desks.
+        </p>
+
+        <p>
+            The heatmap below shows where burglaries actually cluster. The brightest
+            spots are in the northern and central parts of the city — the Northern
+            police district (which covers Pacific Heights and the Marina),
+            the Central district, and the Southern district around SoMa.
+            These are areas with expensive homes, dense commercial property,
+            and lots of stuff worth breaking in for. The Marina District
+            in particular has seen enough property crime that the SFPD's Northern
+            Station has repeatedly increased patrols there in response to
+            resident complaints [8].
+        </p>
+
+        <div class="figure">
+            <iframe src="fig2.html" height="480" title="Heatmap of burglary incidents in San Francisco"></iframe>
+            <div class="caption">
+                <strong>Figure 2.</strong> Heatmap of all reported burglary incidents in
+                San Francisco, 2013–2025. Each point represents a single incident.
+                The heat concentrates in the northern half of the city — wealthier areas with
+                more commercial property and higher-value residential targets.
+                Zoom in to explore individual neighborhoods.
+            </div>
+        </div>
+
+        <p>
+            This fits a basic prediction from routine activity theory: burglary requires
+            a <em>suitable target</em>. Wealthier areas supply more of them.
+            But there's another factor that's easy to overlook — reporting rates.
+            Homeowners with insurance are more likely to file a police report than
+            someone in a low-income SRO hotel, because insurers typically require one
+            to process a claim. So part of what we see on this map is genuine
+            target selection by burglars, and part of it is which neighborhoods
+            actually call the police. The data can't separate the two.
+        </p>
+    </div>
+
+    <hr>
+
+    <div class="section">
+        <h2>When: The 5 PM Rush</h2>
+
+        <p>
+            If burglary were a crime of darkness, you'd expect it to peak
+            at 2 or 3 in the morning. It doesn't. The interactive heatmap below
+            plots every burglary by hour and day of week across the full dataset.
+            The single darkest band runs across weekdays around 17:00–18:00.
+            Friday afternoon is the absolute peak.
+        </p>
+
+        <p>
+            Think about what 5 PM looks like. People left for work in the morning
+            and many haven't come back yet. Packages have been sitting on doorsteps
+            all day. Offices are starting to empty but haven't been locked up for the
+            night. It's the moment of maximum absence. Late night, by contrast,
+            is relatively quiet — locked doors, alarm systems armed, fewer easy
+            opportunities. This is consistent with a pattern that Ratcliffe (2001) documented
+            in a study of Canberra, Australia: the highest probability for residential
+            burglary was between 8 AM and 6 PM on weekdays, exactly when dwellings
+            would be unoccupied [11].
+        </p>
+
+        <div class="figure">
+            <iframe src="fig3.html" height="560" title="Burglary heatmap by hour and day of week"></iframe>
+            <div class="caption">
+                <strong>Figure 3.</strong> Burglary incidents by hour of day and day of week,
+                aggregated 2013–2025. Darker blue = more burglaries. Hover over any
+                cell for the exact count. The darkest cells fall on weekday afternoons,
+                especially around 17:00–18:00 — the transition window when homes and offices
+                are most likely to be empty. Weekends are lighter (people are home), and
+                late-night hours are the quietest of all.
+            </div>
+        </div>
+
+        <p>
+            But why is Friday the single worst day? A few things stack up.
+            Friday is the last workday, so homes have been empty for the full
+            stretch of a work week — but more importantly, Friday afternoon is
+            when many people leave early for weekend trips, dinner plans, or just
+            knock off and head somewhere that isn't home. Security industry research
+            has found that Friday consistently has the highest residential burglary
+            rate among all weekdays, partly because package deliveries also peak on
+            Fridays, and unattended packages are a visible signal that nobody is
+            around [12]. A Vivint analysis of 2022 crime data across 13 major
+            U.S. metro areas found that San Francisco's overall crime peak fell
+            squarely in the 4–7 PM window [13] — exactly the band we see lit up
+            in our heatmap. It's not a San Francisco quirk; nine out of the
+            thirteen metros in that study peaked in the same slot.
+        </p>
+
+        <p>
+            Weekends, on the other hand, are noticeably lighter across the board.
+            People sleep in, hang around the house, run errands nearby. The building
+            is occupied more of the day. Cohen and Felson's original 1979 paper
+            made exactly this point about the postwar era: as more households spent
+            more time away from home during working hours, daytime burglary rates
+            climbed [7]. The same logic plays out on a weekly cycle — the days
+            people are away are the days burglars show up.
+        </p>
+    </div>
+
+    <hr>
+
+    <div class="section">
+        <h2>A Note on What This Data Can't Tell Us</h2>
+
+        <div class="critical">
+            <div class="clabel">Critical reading</div>
+            <p>
+                Everything above describes <em>reported</em> burglaries — incidents that
+                someone called in to the SFPD. That's not the same as all burglaries.
+                Wealthier neighborhoods almost certainly have higher reporting rates:
+                homeowner's insurance typically requires a police report to file a claim,
+                so there's a direct financial incentive to report. In the Tenderloin,
+                where many residents don't own property or carry insurance, there's less
+                reason to bother. This means the geographic skew we see on the map
+                is probably real, but exaggerated.
+            </p>
+        </div>
+
+    </div>
+
+    <hr>
+
+    <div class="section">
+        <h2>References</h2>
+
+        <div class="references">
+            <p>[1] STAT News (2020). "Six Bay Area counties order 'shelter in place'." <a href="https://www.statnews.com/2020/03/16/coronavirus-bay-area-counties-shelter-in-place/" target="_blank">statnews.com</a></p>
+            <p>[2] City and County of San Francisco. "Office Vacancy Rate." <a href="https://www.sf.gov/data--office-vacancy-rate" target="_blank">sf.gov</a></p>
+            <p>[3] CBS News Bay Area (2023). "Office space vacancies soar in post-pandemic San Francisco." <a href="https://www.cbsnews.com/sanfrancisco/news/downtown-san-francisco-post-pandemic-economy-vacant-office-space-real-estate/" target="_blank">cbsnews.com</a></p>
+            <p>[4] SFist (2020). "Burglaries, arsons, and car thefts are all up significantly in SF over last year." <a href="https://sfist.com/2020/12/16/burglaries-arsons-and-car-thefts-are-all-up-significantly-in-sf-over-last-year/" target="_blank">sfist.com</a></p>
+            <p>[5] KRON4 (2020). "Police report burglary spike in San Francisco during pandemic." <a href="https://www.kron4.com/news/bay-area/police-report-burglary-spike-in-san-francisco-during-pandemic/" target="_blank">kron4.com</a></p>
+            <p>[6] Yim &amp; Riddell (2022). "Spatial dynamics of commercial burglary during COVID-19 lockdown in SF." <em>Journal of Experimental Criminology.</em> <a href="https://link.springer.com/article/10.1007/s11292-022-09530-0" target="_blank">doi:10.1007/s11292-022-09530-0</a></p>
+            <p>[7] Cohen &amp; Felson (1979). "Social change and crime rate trends: A routine activity approach." <em>American Sociological Review</em>, 44(4), 588–608.</p>
+            <p>[8] Wikipedia. <em>Marina District, San Francisco.</em> <a href="https://en.wikipedia.org/wiki/Marina_District,_San_Francisco" target="_blank">en.wikipedia.org</a></p>
+            <p>[9] Rosenfeld &amp; Lopez (2022). "Pandemic, social unrest, and crime in U.S. cities." Council on Criminal Justice. <a href="https://counciloncj.org/wp-content/uploads/2024/06/Impact-Report-Crime.pdf" target="_blank">counciloncj.org</a></p>
+            <p>[10] Richardson et al. (2019). "Dirty data, bad predictions." <em>NYU Law Review Online</em>, 94, 15–55.</p>
+            <p>[11] Ratcliffe (2001). "Policing urban burglary." <em>Trends &amp; Issues in Crime and Criminal Justice</em>, No. 213.</p>
+            <p>[12] Hilton's Electronic Security (2025). "Peak burglary times: When are homes most vulnerable?" <a href="https://hiltonsls.com/what-time-do-houses-usually-get-broken-into/" target="_blank">hiltonsls.com</a></p>
+            <p>[13] Vivint (2024). "When does crime occur most." <a href="https://www.vivint.com/resources/article/when-does-crime-occur-most" target="_blank">vivint.com</a></p>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    <div>02806 Social Data Science 2026 · DTU</div>
+</footer>
+
+</body>
+</html>
